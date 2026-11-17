@@ -219,7 +219,50 @@ async function runAuthTests() {
   });
   assert(resAdminRecord.status === 200, '14. Ownership: Admin permitted on any student record (#2)');
 
-  // 15. Logout
+  // 15. RBAC: Teacher accesses Teacher endpoint (Allowed)
+  const resTeacherPass = await request({
+    hostname: 'localhost',
+    port: 3000,
+    path: '/api/v1/auth/verify/teacher',
+    method: 'GET',
+    headers: { Authorization: `Bearer ${teacherToken}` },
+  });
+  assert(resTeacherPass.status === 200, '15. RBAC: Teacher permitted on teacher endpoint (200)');
+
+  // 16. RBAC: Teacher accesses Admin endpoint (Forbidden)
+  const resTeacherAdminFail = await request({
+    hostname: 'localhost',
+    port: 3000,
+    path: '/api/v1/auth/verify/admin',
+    method: 'GET',
+    headers: { Authorization: `Bearer ${teacherToken}` },
+  });
+  assert(resTeacherAdminFail.status === 403, '16. RBAC: Teacher denied on admin endpoint (403 Forbidden)');
+
+  // 17. Non-existent user login returns generic 401
+  const resNonExistent = await request(
+    {
+      hostname: 'localhost',
+      port: 3000,
+      path: '/api/v1/auth/login',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    },
+    { email: 'nonexistent.user@sms.edu', password: 'SomePassword123!' }
+  );
+  assert(resNonExistent.status === 401 && resNonExistent.body.error?.message === 'Invalid email or password', '17. Non-existent user rejected with generic 401');
+
+  // 18. Tampered / invalid JWT header returns 401
+  const resInvalidJwt = await request({
+    hostname: 'localhost',
+    port: 3000,
+    path: '/api/v1/auth/me',
+    method: 'GET',
+    headers: { Authorization: 'Bearer forged.token.signature' },
+  });
+  assert(resInvalidJwt.status === 401, '18. Tampered JWT signature rejected with 401 Unauthorized');
+
+  // 19. Logout
   const resLogout = await request({
     hostname: 'localhost',
     port: 3000,
@@ -227,7 +270,7 @@ async function runAuthTests() {
     method: 'POST',
     headers: { Authorization: `Bearer ${studentToken}` },
   });
-  assert(resLogout.status === 200 && resLogout.body.success === true, '15. Logout returns HTTP 200 success');
+  assert(resLogout.status === 200 && resLogout.body.success === true, '19. Logout returns HTTP 200 success');
 
   console.log('\n==================================================');
   console.log(`TEST RESULTS: ${passed} PASSED, ${failed} FAILED`);
