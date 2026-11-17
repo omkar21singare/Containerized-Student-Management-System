@@ -1,0 +1,103 @@
+version: '3.8'
+
+# =====================================================================
+# Containerized Student Management System (SMS)
+# Docker Compose Orchestration (Local Full-Stack Environment)
+# =====================================================================
+
+services:
+  # -------------------------------------------------------------------
+  # Database Service: MySQL 8.0
+  # -------------------------------------------------------------------
+  mysql:
+    image: mysql:8.0
+    container_name: sms-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_123
+      MYSQL_DATABASE: student_management
+      MYSQL_USER: sms_user
+      MYSQL_PASSWORD: sms_password_123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ../database/seed/sample_data.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    networks:
+      - sms-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password_123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # -------------------------------------------------------------------
+  # Backend API Service: Express + TypeScript
+  # -------------------------------------------------------------------
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: sms-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_VERSION: v1
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: student_management
+      DB_USER: sms_user
+      DB_PASSWORD: sms_password_123
+      JWT_SECRET: production_jwt_secret_change_before_launch_32chars
+      JWT_EXPIRES_IN: 24h
+      CORS_ORIGIN: "http://localhost:5173"
+    ports:
+      - "3000:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - sms-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # -------------------------------------------------------------------
+  # Frontend Service: React 18 SPA + Nginx
+  # -------------------------------------------------------------------
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: sms-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - sms-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+# ---------------------------------------------------------------------
+# Volumes & Networks
+# ---------------------------------------------------------------------
+volumes:
+  mysql_data:
+    name: sms_mysql_data
+
+networks:
+  sms-network:
+    name: sms-network
+    driver: bridge

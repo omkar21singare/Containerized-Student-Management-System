@@ -1,0 +1,33 @@
+{
+  "name": "student-management-backend",
+  "version": "1.0.0",
+  "description": "Student Management System Express & TypeScript Backend",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "keywords": [
+    "student-management",
+    "express",
+    "typescript",
+    "docker",
+    "gke",
+    "mysql"
+  ],
+  "author": "Engineering Team",
+  "license": "ISC",
+  "dependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "mysql2": "^3.11.0",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.3"
+  }
+}
