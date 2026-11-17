@@ -8,20 +8,20 @@ USE `student_management`;
 -- ---------------------------------------------------------------------
 -- 1. Insert Users
 -- Default Passwords:
--- admin@sms.edu    -> admin123    (hash: $2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW)
--- teacher1@sms.edu -> teacher123  (hash: $2b$10$qR6Q5Q9J1Xf7L6wZ7d0C0.4i0tV1L3y2yK8c7nF2j3q4m5n6o7p8q)
+-- admin@sms.edu    -> admin123
+-- teacher1@sms.edu -> teacher123
 -- teacher2@sms.edu -> teacher123
--- student1@sms.edu -> student123  (hash: $2b$10$w3v6z5x4y3z2a1b0c9d8e7f6g5h4i3j2k1l0m9n8o7p6q5r4s3t2u)
+-- student1@sms.edu -> student123
 -- student2@sms.edu -> student123
 -- student3@sms.edu -> student123
 -- ---------------------------------------------------------------------
 INSERT INTO `users` (`id`, `email`, `password_hash`, `role`, `is_active`) VALUES
-(1, 'admin@sms.edu', '$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'admin', TRUE),
-(2, 'teacher1@sms.edu', '$2b$10$b5XoYq6s4Uf8l9p0e1d2c3.4i0tV1L3y2yK8c7nF2j3q4m5n6o7p8q', 'teacher', TRUE),
-(3, 'teacher2@sms.edu', '$2b$10$b5XoYq6s4Uf8l9p0e1d2c3.4i0tV1L3y2yK8c7nF2j3q4m5n6o7p8q', 'teacher', TRUE),
-(4, 'student1@sms.edu', '$2b$10$l8b2z9x3y4z1a0b9c8d7e6.5h4i3j2k1l0m9n8o7p6q5r4s3t2u1v', 'student', TRUE),
-(5, 'student2@sms.edu', '$2b$10$l8b2z9x3y4z1a0b9c8d7e6.5h4i3j2k1l0m9n8o7p6q5r4s3t2u1v', 'student', TRUE),
-(6, 'student3@sms.edu', '$2b$10$l8b2z9x3y4z1a0b9c8d7e6.5h4i3j2k1l0m9n8o7p6q5r4s3t2u1v', 'student', TRUE);
+(1, 'admin@sms.edu', '$2a$10$juQfDkS0yVALkgw23zteteRQUD8MEGSXcNLjlQbv2kvWAEdxYMye6', 'admin', TRUE),
+(2, 'teacher1@sms.edu', '$2a$10$ch7ngcHOqWvLPMbtmd0iiuOYSKy39iE10AbsTuxeTpBMr2zwB7A9q', 'teacher', TRUE),
+(3, 'teacher2@sms.edu', '$2a$10$ch7ngcHOqWvLPMbtmd0iiuOYSKy39iE10AbsTuxeTpBMr2zwB7A9q', 'teacher', TRUE),
+(4, 'student1@sms.edu', '$2a$10$E9BwrkHnZPL1DUwrZlkOie.E2lB9427f5V2eCA3N./dM22BQ8zaUC', 'student', TRUE),
+(5, 'student2@sms.edu', '$2a$10$E9BwrkHnZPL1DUwrZlkOie.E2lB9427f5V2eCA3N./dM22BQ8zaUC', 'student', TRUE),
+(6, 'student3@sms.edu', '$2a$10$E9BwrkHnZPL1DUwrZlkOie.E2lB9427f5V2eCA3N./dM22BQ8zaUC', 'student', TRUE);
 
 -- ---------------------------------------------------------------------
 -- 2. Insert Teachers

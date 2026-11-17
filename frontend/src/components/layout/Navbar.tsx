@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Activity, Shield, GraduationCap, UserCheck, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Activity, Shield, GraduationCap, UserCheck, CheckCircle2, AlertCircle, LogOut, LogIn, User } from 'lucide-react';
 import { fetchHealth, HealthResponse } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export const Navbar: React.FC = () => {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, isAuthenticated, logout } = useAuth();
 
   useEffect(() => {
     let mounted = true;
@@ -28,6 +31,46 @@ export const Navbar: React.FC = () => {
       mounted = false;
     };
   }, [location.pathname]);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
+  const getRoleBadge = (role: string) => {
+    switch (role) {
+      case 'admin':
+        return (
+          <span className="badge badge-danger" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+            <Shield size={12} /> Admin
+          </span>
+        );
+      case 'teacher':
+        return (
+          <span className="badge badge-warning" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+            <UserCheck size={12} /> Teacher
+          </span>
+        );
+      default:
+        return (
+          <span className="badge badge-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+            <GraduationCap size={12} /> Student
+          </span>
+        );
+    }
+  };
+
+  const displayName = user
+    ? user.profile
+      ? `${user.profile.firstName} ${user.profile.lastName}`
+      : user.email.split('@')[0]
+    : '';
+
+  const initial = user?.profile?.firstName
+    ? user.profile.firstName.charAt(0).toUpperCase()
+    : user?.email
+    ? user.email.charAt(0).toUpperCase()
+    : '';
 
   return (
     <header className="navbar">
@@ -59,30 +102,53 @@ export const Navbar: React.FC = () => {
           )}
         </div>
 
-        {/* Quick Role Switcher for Phase 1 Navigation */}
-        <div style={{ display: 'flex', gap: '0.25rem', backgroundColor: '#f1f5f9', padding: '0.25rem', borderRadius: 'var(--radius-sm)' }}>
+        {/* User Auth Section */}
+        {isAuthenticated && user ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>
+              <div
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--primary-light)',
+                  color: 'var(--primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 600,
+                  fontSize: '0.8rem',
+                }}
+              >
+                {initial || <User size={14} />}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+                <span style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.85rem' }}>{displayName}</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{user.email}</span>
+              </div>
+              {getRoleBadge(user.role)}
+            </div>
+
+            <button
+              onClick={handleLogout}
+              className="btn btn-outline"
+              style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
+              title="Sign Out"
+            >
+              <LogOut size={14} />
+              <span>Logout</span>
+            </button>
+          </div>
+        ) : (
           <Link
-            to="/student"
-            className={`btn ${location.pathname.startsWith('/student') ? 'btn-primary' : 'btn-outline'}`}
-            style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
+            to="/login"
+            className="btn btn-primary"
+            style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
           >
-            <GraduationCap size={14} /> Student
+            <LogIn size={14} />
+            <span>Sign In</span>
           </Link>
-          <Link
-            to="/teacher"
-            className={`btn ${location.pathname.startsWith('/teacher') ? 'btn-primary' : 'btn-outline'}`}
-            style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
-          >
-            <UserCheck size={14} /> Teacher
-          </Link>
-          <Link
-            to="/admin"
-            className={`btn ${location.pathname.startsWith('/admin') ? 'btn-primary' : 'btn-outline'}`}
-            style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
-          >
-            <Shield size={14} /> Admin
-          </Link>
-        </div>
+        )}
       </div>
     </header>
   );
