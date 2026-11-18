@@ -122,19 +122,88 @@ See [docs/TRD.md](docs/TRD.md) for detailed deployment instructions.
 
 > **⚠️ Important:** Do not create GCP resources without explicit approval. Cloud resources incur billing charges. See the Implementation Plan for cost estimates and cleanup steps.
 
-## API Endpoints
+## Running Tests
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/v1/health` | Health check |
-| POST | `/api/v1/auth/login` | User login |
-| POST | `/api/v1/auth/logout` | User logout |
-| GET | `/api/v1/students` | List students (Admin) |
-| GET | `/api/v1/teachers` | List teachers (Admin) |
-| GET | `/api/v1/courses` | List courses |
-| GET | `/api/v1/attendance` | Attendance records |
-| GET | `/api/v1/assessments` | Assessments |
-| GET | `/api/v1/notices` | Notices |
+```bash
+# Run complete automated backend regression suite (179 tests across 6 suites)
+cd backend
+npm test
+
+# Run individual test suites
+node tests/auth.test.js        # Phase 2: Authentication & RBAC (19 tests)
+node tests/students.test.js    # Milestone 3.1: Student Module (22 tests)
+node tests/teachers.test.js    # Milestone 3.2: Teacher Module (33 tests)
+node tests/admin.test.js       # Milestone 3.3: Admin Module (46 tests)
+node tests/notices.test.js     # Milestone 3.4: Notice Module (36 tests)
+node tests/workflows.test.js   # Milestone 3.5: Cross-Module Workflows (23 tests)
+```
+
+## API Endpoints (Phase 3 Implemented)
+
+### System & Authentication
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| GET | `/api/v1/health` | Public | System health and MySQL connection status |
+| POST | `/api/v1/auth/login` | Public | Authenticate user, issue JWT token & profile |
+| POST | `/api/v1/auth/logout` | Authenticated | Terminate session |
+
+### Student Portal (`/api/v1/students`)
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| GET | `/api/v1/students/me` | Student | Authenticated student profile |
+| GET | `/api/v1/students/me/courses` | Student | Enrolled courses with faculty details |
+| GET | `/api/v1/students/me/attendance` | Student | Attendance summary & course-wise percentages |
+| GET | `/api/v1/students/me/marks` | Student | Subject-wise marks and assessment results |
+| GET | `/api/v1/students/:id` | Student (self) / Admin | View specific student profile |
+| GET | `/api/v1/students/:id/courses` | Student (self) / Admin | View specific student courses |
+| GET | `/api/v1/students/:id/attendance` | Student (self) / Admin | View specific student attendance |
+| GET | `/api/v1/students/:id/marks` | Student (self) / Admin | View specific student marks |
+
+### Teacher Portal (`/api/v1/teachers` & Courses)
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| GET | `/api/v1/teachers/me` | Teacher | Authenticated faculty profile |
+| GET | `/api/v1/teachers/me/courses` | Teacher | Assigned courses with student counts |
+| GET | `/api/v1/teachers/:id` | Teacher (self) / Admin | View specific faculty profile |
+| GET | `/api/v1/teachers/:id/courses` | Teacher (self) / Admin | View specific faculty assigned courses |
+| GET | `/api/v1/courses/:courseId/students` | Assigned Teacher / Admin | Course roster of enrolled students |
+| POST | `/api/v1/courses/:courseId/attendance` | Assigned Teacher / Admin | Create session & batch record attendance |
+| GET | `/api/v1/courses/:courseId/attendance` | Assigned Teacher / Admin | Course attendance session history |
+| POST | `/api/v1/courses/:courseId/assessments` | Assigned Teacher / Admin | Create assessment (quiz, midterm, final, etc.) |
+| GET | `/api/v1/courses/:courseId/assessments` | Assigned Teacher / Admin | List course assessments |
+| POST | `/api/v1/assessments/:id/marks` | Assigned Teacher / Admin | Atomic batch marks upsert (0 <= marks <= max) |
+| GET | `/api/v1/assessments/:id/marks` | Assigned Teacher / Admin | View entered assessment marks |
+
+### Administration Portal (`/api/v1/admin`, Courses & Enrollments)
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| GET | `/api/v1/admin/stats` | Admin | Dashboard metrics (students, teachers, courses, etc.) |
+| GET | `/api/v1/admin/students` | Admin | Paginated, searchable student directory |
+| POST | `/api/v1/admin/students` | Admin | Transactional user + student profile creation |
+| GET | `/api/v1/admin/students/:id` | Admin | Full student details |
+| PUT | `/api/v1/admin/students/:id` | Admin | Update student profile |
+| PATCH | `/api/v1/admin/students/:id/status`| Admin | Activate or suspend student account |
+| GET | `/api/v1/admin/teachers` | Admin | Paginated, searchable faculty directory |
+| POST | `/api/v1/admin/teachers` | Admin | Transactional user + teacher profile creation |
+| GET | `/api/v1/admin/teachers/:id` | Admin | Full faculty details |
+| PUT | `/api/v1/admin/teachers/:id` | Admin | Update teacher profile |
+| PATCH | `/api/v1/admin/teachers/:id/status`| Admin | Activate or suspend faculty account |
+| GET | `/api/v1/courses` | Authenticated | Course catalog with enrolled student counts |
+| GET | `/api/v1/courses/:id` | Authenticated | Course detail with assigned faculty |
+| POST | `/api/v1/courses` | Admin | Create course with teacher assignment |
+| PUT | `/api/v1/courses/:id` | Admin | Update course metadata and teacher assignment |
+| GET | `/api/v1/enrollments` | Admin | List enrollments with filters |
+| POST | `/api/v1/enrollments` | Admin | Enroll student in course with duplicate protection |
+| DELETE | `/api/v1/enrollments/:id` | Admin | Soft-drop enrollment (status = 'dropped') |
+
+### Campus Notices Portal (`/api/v1/notices`)
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| GET | `/api/v1/notices` | Authenticated | View announcements filtered by role |
+| GET | `/api/v1/notices/:id` | Authenticated | View specific notice with role verification |
+| POST | `/api/v1/notices` | Teacher / Admin | Publish notice (teachers restricted to valid audiences) |
+| PUT | `/api/v1/notices/:id` | Author / Admin | Update existing notice |
+| DELETE | `/api/v1/notices/:id` | Author / Admin | Delete notice |
 
 ## License
 

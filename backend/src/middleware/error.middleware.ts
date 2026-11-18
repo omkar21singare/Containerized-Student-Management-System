@@ -3,6 +3,7 @@ import { config } from '../config/env.js';
 
 export interface AppError extends Error {
   statusCode?: number;
+  code?: string;
   details?: any;
 }
 
@@ -23,7 +24,7 @@ export function errorHandler(
   res.status(statusCode).json({
     success: false,
     error: {
-      code: statusCode === 500 ? 'INTERNAL_SERVER_ERROR' : 'APPLICATION_ERROR',
+      code: err.code || (statusCode === 500 ? 'INTERNAL_SERVER_ERROR' : 'APPLICATION_ERROR'),
       message,
       ...(config.env === 'development' ? { stack: err.stack, details: err.details } : {}),
     },

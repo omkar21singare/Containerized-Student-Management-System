@@ -8,7 +8,7 @@
 | 0 | Project Initialization | ✅ COMPLETE | 2026-11-17 | 2026-11-17 |
 | 1 | Application Skeleton | ✅ COMPLETE | 2026-11-18 | 2026-11-18 |
 | 2 | Database & Authentication | ✅ COMPLETE | 2026-11-18 | 2026-11-18 |
-| 3 | Backend Modules | ⏳ PENDING | — | — |
+| 3 | Backend Modules | ✅ COMPLETE | 2026-11-18 | 2026-11-18 |
 | 4 | Frontend Modules | ⏳ PENDING | — | — |
 | 5 | Application Testing | ⏳ PENDING | — | — |
 | 6 | Docker | ⏳ PENDING | — | — |
@@ -64,7 +64,98 @@
 - [x] Test authentication flow (15/15 automated backend integration tests passing + browser UI verification)
 - [x] Git commit: feat(phase-2): database integration and authentication system
 
-## Phase 3–10: Details in IMPLEMENTATION_PLAN.md
+## Phase 3: Backend Business Modules — ✅ COMPLETE
+
+### Milestone 3.1: Student Module — ✅ COMPLETE
+- [x] Create student validation middleware (students.validation.ts)
+- [x] Create student service with parameterized queries (students.service.ts)
+- [x] Implement GET /api/v1/students/me (profile)
+- [x] Implement GET /api/v1/students/me/courses (enrolled courses & faculty details)
+- [x] Implement GET /api/v1/students/me/attendance (attendance summary with zero-session division protection)
+- [x] Implement GET /api/v1/students/me/marks (subject-wise assessment marks & percentages)
+- [x] Implement GET /api/v1/students/:id (own profile or admin access)
+- [x] Implement GET /api/v1/students/:id/courses (own courses or admin access)
+- [x] Implement GET /api/v1/students/:id/attendance (own attendance or admin access)
+- [x] Implement GET /api/v1/students/:id/marks (own marks or admin access)
+- [x] Enforce requireSelfOrAdmin anti-tampering IDOR guards
+- [x] Create automated test suite (backend/tests/students.test.js — 22/22 tests passing)
+- [x] Create unified test runner (backend/tests/run-all-tests.js — 41/41 tests passing)
+- [x] Verified tsc --noEmit (0 TypeScript errors)
+
+### Milestone 3.2: Teacher Module — ✅ COMPLETE
+- [x] Create course authorization middleware (courseAuth.middleware.ts: requireCourseTeacherOrAdmin & requireAssessmentTeacherOrAdmin)
+- [x] Create teacher module (teachers.validation.ts, teachers.service.ts, teachers.controller.ts, teachers.routes.ts)
+- [x] Implement GET /api/v1/teachers/me (faculty profile, masks password_hash)
+- [x] Implement GET /api/v1/teachers/me/courses (assigned courses with enrolled student counts)
+- [x] Implement GET /api/v1/teachers/:id (own profile or admin access)
+- [x] Implement GET /api/v1/teachers/:id/courses (own courses or admin access)
+- [x] Create courses module (courses.validation.ts, courses.service.ts, courses.controller.ts, courses.routes.ts)
+- [x] Implement GET /api/v1/courses/:courseId/students (course roster for assigned teacher or admin)
+- [x] Implement POST /api/v1/courses/:courseId/attendance (atomic batch attendance session creation, duplicate session prevention)
+- [x] Implement GET /api/v1/courses/:courseId/attendance (course attendance history with attendance counts)
+- [x] Create assessments module (assessments.validation.ts, assessments.service.ts, assessments.controller.ts, assessments.routes.ts)
+- [x] Implement POST /api/v1/courses/:courseId/assessments (create course assessment: quiz, midterm, final, assignment, project)
+- [x] Implement GET /api/v1/courses/:courseId/assessments (list course assessments)
+- [x] Implement POST /api/v1/assessments/:assessmentId/marks (atomic batch marks upsert with boundary validation: 0 <= marks <= max_marks)
+- [x] Implement GET /api/v1/assessments/:assessmentId/marks (view entered assessment marks)
+- [x] Create automated test suite (backend/tests/teachers.test.js — 33/33 tests passing)
+- [x] Complete automated test suite passing (backend/tests/run-all-tests.js — 74/74 tests passing)
+- [x] Verified tsc compilation (0 TypeScript errors)
+
+### Milestone 3.3: Admin Module — ✅ COMPLETE
+- [x] Create admin validation middleware (admin.validation.ts: IDs, students, teachers, courses, enrollments, status)
+- [x] Create admin service (admin.service.ts: dashboard stats, atomic student/teacher creation, course & enrollment management)
+- [x] Create admin controller & routes (admin.controller.ts, admin.routes.ts, courses-catalog.routes.ts, enrollments.routes.ts)
+- [x] Implement GET /api/v1/admin/stats (aggregated real metrics: students, teachers, active/total courses, enrollments, active/inactive users, attendance)
+- [x] Implement GET /api/v1/admin/students (paginated, searchable student listing with password_hash masked)
+- [x] Implement POST /api/v1/admin/students (transactional creation of user + student profile with bcrypt hash and uniqueness checks)
+- [x] Implement GET /api/v1/admin/students/:id (full student details for admin)
+- [x] Implement PUT /api/v1/admin/students/:id (safe student profile updates)
+- [x] Implement PATCH /api/v1/admin/students/:id/status (user account activation/deactivation via is_active)
+- [x] Implement GET /api/v1/admin/teachers (paginated, searchable faculty listing with password_hash masked)
+- [x] Implement POST /api/v1/admin/teachers (transactional creation of user + teacher profile with bcrypt hash and uniqueness checks)
+- [x] Implement GET /api/v1/admin/teachers/:id (full faculty details for admin)
+- [x] Implement PUT /api/v1/admin/teachers/:id (safe teacher profile updates)
+- [x] Implement PATCH /api/v1/admin/teachers/:id/status (faculty account activation/deactivation via is_active)
+- [x] Implement GET /api/v1/courses (course catalog listing with enrolled student counts for all authenticated users)
+- [x] Implement GET /api/v1/courses/:id (course detail with assigned instructor details for all authenticated users)
+- [x] Implement POST /api/v1/courses (admin-only course creation with code uniqueness and teacher validation)
+- [x] Implement PUT /api/v1/courses/:id (admin-only course updates and teacher reassignment)
+- [x] Implement GET /api/v1/enrollments (admin-only enrollment listing with studentId/courseId/status filters)
+- [x] Implement POST /api/v1/enrollments (admin-only student course enrollment with active duplicate prevention and re-enrollment support)
+- [x] Implement DELETE /api/v1/enrollments/:id (admin-only soft-drop marking status as 'dropped' to preserve academic history)
+- [x] Create automated test suite (backend/tests/admin.test.js — 46/46 tests passing)
+- [x] Complete automated test suite passing (backend/tests/run-all-tests.js — 120/120 tests passing)
+- [x] Verified tsc compilation (0 TypeScript errors)
+
+### Milestone 3.4: Notice Module — ✅ COMPLETE
+- [x] Create notice validation middleware (notices.validation.ts: IDs, creation, update, target roles, publication dates)
+- [x] Create notice service (notices.service.ts: role-based visibility query, getById, transactional insert, author/admin update, author/admin delete)
+- [x] Create notice controller & routes (notices.controller.ts, notices.routes.ts mounted at /api/v1/notices)
+- [x] Implement GET /api/v1/notices (role-based visibility: student sees all/student, teacher sees all/teacher/authored, admin sees all)
+- [x] Implement GET /api/v1/notices/:id (granular role permission guard: rejects unauthorized access with 403 Forbidden)
+- [x] Implement POST /api/v1/notices (admin can publish to any role; teacher permitted for student/all/teacher; teacher prohibited from admin; student denied)
+- [x] Implement PUT /api/v1/notices/:id (author or admin only update guard; teacher cannot set target_role to admin)
+- [x] Implement DELETE /api/v1/notices/:id (author or admin only deletion guard)
+- [x] Create automated test suite (backend/tests/notices.test.js — 36/36 tests passing)
+- [x] Complete automated test suite passing (backend/tests/run-all-tests.js — 156/156 tests passing across 5 suites)
+- [x] Verified tsc compilation (0 TypeScript errors)
+
+### Milestone 3.5: Module Integration & Full Verification — ✅ COMPLETE
+- [x] Create comprehensive cross-module end-to-end test suite (backend/tests/workflows.test.js — 23/23 tests passing)
+- [x] Verify Workflow A: Student provisioning, authentication, course enrollment, roster visibility
+- [x] Verify Workflow B: Attendance session creation, attendance recording, student calculation, duplicate conflict prevention
+- [x] Verify Workflow C: Assessment creation, mark entry, idempotent upsert updates, student marks & aggregate calculation
+- [x] Verify Workflow D: Role-targeted campus notices publishing, student/teacher visibility filtering, unauthorized audience denial, author/admin deletion
+- [x] Verify Workflow E: Admin student account deactivation (isActive: false), login rejection (401), academic record preservation, account reactivation
+- [x] Full regression test suite passing (npm test — 179/179 automated tests across 6 suites passing 100%)
+- [x] Database integrity verification: foreign key constraints enforced, 0 orphan records across all 11 tables
+- [x] Verified TypeScript compilation (npm run build / tsc — 0 errors)
+- [x] Verified frontend production build (cd frontend && npm run build — 0 errors, 1631 modules)
+- [x] Code cleanliness audit (git diff --check — clean whitespace, zero conflict markers)
+- [x] Documentation consolidation (docs/PHASE_3_COMPLETION_REPORT.md and updated progress tracker)
+
+## Phase 4–10: Details in IMPLEMENTATION_PLAN.md
 
 ---
 
