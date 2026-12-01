@@ -2,18 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Server,
-  Database,
-  Cloud,
   CheckCircle2,
   XCircle,
   GraduationCap,
   UserCheck,
   Shield,
-  Layers,
   ArrowRight,
   RefreshCw,
 } from 'lucide-react';
-import { fetchHealth, HealthResponse } from '../services/api';
+import { fetchHealth, HealthResponse, extractApiErrorMessage } from '../services/api';
+import { GlassCard } from '../components/common/GlassCard';
 
 export const Home: React.FC = () => {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -26,8 +24,8 @@ export const Home: React.FC = () => {
     try {
       const data = await fetchHealth();
       setHealth(data);
-    } catch (err: any) {
-      setError(err?.message || 'Could not connect to backend API');
+    } catch (err: unknown) {
+      setError(extractApiErrorMessage(err, 'Could not connect to backend API'));
     } finally {
       setLoading(false);
     }
@@ -40,23 +38,29 @@ export const Home: React.FC = () => {
   return (
     <div>
       <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '1.875rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.5rem' }}>
+        <h1 style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
           Containerized Student Management System
         </h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>
-          Welcome to the multi-tier cloud-native academic portal deployed with Docker and Google Kubernetes Engine (GKE Autopilot).
+        <p style={{ color: 'var(--text-muted)', fontSize: '1rem', maxWidth: '800px' }}>
+          Welcome to the multi-tier cloud-native academic platform orchestrated with Docker and Google Kubernetes Engine (GKE Autopilot).
         </p>
       </div>
 
       {/* Live System Health Card */}
-      <div className="card" style={{ marginBottom: '2rem', borderLeft: '4px solid var(--primary)' }}>
+      <GlassCard glow style={{ marginBottom: '2rem', padding: '1.75rem' }}>
         <div className="card-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <Server size={22} color="var(--primary)" />
-            <h2 className="card-title" style={{ margin: 0 }}>API & Database Live Status</h2>
+            <Server size={22} color="var(--neon-blue)" />
+            <h2 className="card-title" style={{ margin: 0 }}>API & Database Telemetry</h2>
           </div>
-          <button className="btn btn-outline" onClick={loadHealth} disabled={loading} style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}>
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh Status
+          <button
+            className="btn btn-outline"
+            onClick={loadHealth}
+            disabled={loading}
+            style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
+          >
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+            <span>Probe Health</span>
           </button>
         </div>
 
@@ -74,9 +78,9 @@ export const Home: React.FC = () => {
           </div>
         ) : health ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-            <div style={{ padding: '0.75rem', background: '#f8fafc', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>API Status</div>
-              <div style={{ fontWeight: 600, color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.25rem' }}>
+            <div style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.6)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--glass-border)' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>API Status</div>
+              <div style={{ fontWeight: 600, color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.35rem' }}>
                 <CheckCircle2 size={16} /> {health.status.toUpperCase()}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
@@ -84,8 +88,8 @@ export const Home: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ padding: '0.75rem', background: '#f8fafc', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>MySQL Connectivity</div>
+            <div style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.6)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--glass-border)' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>MySQL 8.0 Connectivity</div>
               <div
                 style={{
                   fontWeight: 600,
@@ -93,7 +97,7 @@ export const Home: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.35rem',
-                  marginTop: '0.25rem',
+                  marginTop: '0.35rem',
                 }}
               >
                 {health.database.connected ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
@@ -104,98 +108,69 @@ export const Home: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ padding: '0.75rem', background: '#f8fafc', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Timestamp</div>
-              <div style={{ fontWeight: 500, marginTop: '0.25rem', fontSize: '0.85rem' }}>
+            <div style={{ padding: '1rem', background: 'rgba(30, 41, 59, 0.6)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--glass-border)' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Server Timestamp</div>
+              <div style={{ fontWeight: 600, marginTop: '0.35rem', fontSize: '0.9rem', color: 'var(--text-main)' }}>
                 {new Date(health.timestamp).toLocaleTimeString()}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                Response from: /api/v1/health
+                {new Date(health.timestamp).toLocaleDateString()}
               </div>
             </div>
           </div>
         ) : null}
-      </div>
+      </GlassCard>
 
-      {/* Role Dashboard Jump Cards */}
-      <h2 style={{ fontSize: '1.25rem', fontWeight: 600, marginBottom: '1rem' }}>
-        Role Dashboards (Phase 1 Skeleton)
+      {/* Role Navigation Cards */}
+      <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '1.25rem' }}>
+        Role-Based Academic Portals
       </h2>
-      <div className="stat-grid" style={{ marginBottom: '2.5rem' }}>
-        <Link to="/student" className="card" style={{ transition: 'transform 0.2s, box-shadow 0.2s', cursor: 'pointer' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-            <div className="stat-icon" style={{ backgroundColor: '#eff6ff', color: '#2563eb' }}>
-              <GraduationCap size={24} />
-            </div>
-            <ArrowRight size={18} color="var(--text-muted)" />
-          </div>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.25rem' }}>Student Dashboard</h3>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Personal profile, enrolled courses, attendance percentages, subject-wise marks, and campus notices.
-          </p>
-        </Link>
 
-        <Link to="/teacher" className="card" style={{ transition: 'transform 0.2s, box-shadow 0.2s', cursor: 'pointer' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-            <div className="stat-icon" style={{ backgroundColor: '#f0fdf4', color: '#16a34a' }}>
-              <UserCheck size={24} />
-            </div>
-            <ArrowRight size={18} color="var(--text-muted)" />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
+        {/* Student Portal Card */}
+        <GlassCard hoverEffect style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ width: 44, height: 44, borderRadius: 'var(--radius-sm)', background: 'rgba(99, 102, 241, 0.16)', color: 'var(--neon-indigo)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+            <GraduationCap size={24} />
           </div>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.25rem' }}>Teacher Dashboard</h3>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Assigned classes, daily student attendance marking, assessment evaluations, and learning materials.
+          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-main)' }}>Student Portal</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', flexGrow: 1, marginBottom: '1.25rem' }}>
+            Inspect your enrolled courses, real-time attendance percentage, exam grades, and university notices.
           </p>
-        </Link>
+          <Link to="/student" className="btn btn-outline" style={{ justifyContent: 'space-between' }}>
+            <span>Enter Student Dashboard</span>
+            <ArrowRight size={16} />
+          </Link>
+        </GlassCard>
 
-        <Link to="/admin" className="card" style={{ transition: 'transform 0.2s, box-shadow 0.2s', cursor: 'pointer' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-            <div className="stat-icon" style={{ backgroundColor: '#fef3c7', color: '#d97706' }}>
-              <Shield size={24} />
-            </div>
-            <ArrowRight size={18} color="var(--text-muted)" />
+        {/* Faculty Portal Card */}
+        <GlassCard hoverEffect style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ width: 44, height: 44, borderRadius: 'var(--radius-sm)', background: 'rgba(168, 85, 247, 0.16)', color: 'var(--neon-violet)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+            <UserCheck size={24} />
           </div>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.25rem' }}>Admin Dashboard</h3>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-            Full system management: students, teachers, course registrations, academic records, and system health.
+          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-main)' }}>Faculty Portal</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', flexGrow: 1, marginBottom: '1.25rem' }}>
+            Manage assigned course sections, take daily class attendance, author assessments, and record student marks.
           </p>
-        </Link>
-      </div>
+          <Link to="/teacher" className="btn btn-outline" style={{ justifyContent: 'space-between' }}>
+            <span>Enter Faculty Dashboard</span>
+            <ArrowRight size={16} />
+          </Link>
+        </GlassCard>
 
-      {/* Cloud Architecture Pillars */}
-      <h2 style={{ fontSize: '1.25rem', fontWeight: 600, marginBottom: '1rem' }}>
-        Cloud & Containerization Highlights
-      </h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
-        <div className="card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-            <Layers size={20} color="var(--primary)" />
-            <h4 style={{ fontWeight: 600 }}>Docker Multi-Stage Builds</h4>
+        {/* Admin Console Card */}
+        <GlassCard hoverEffect style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ width: 44, height: 44, borderRadius: 'var(--radius-sm)', background: 'rgba(245, 158, 11, 0.16)', color: 'var(--neon-amber)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+            <Shield size={24} />
           </div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Independent frontend and backend containerization with unprivileged execution, minimizing image sizes and attack surface.
+          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-main)' }}>Admin Console</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', flexGrow: 1, marginBottom: '1.25rem' }}>
+            Full institutional governance: provision student/faculty credentials, configure courses, manage enrollments, and broadcast notices.
           </p>
-        </div>
-
-        <div className="card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-            <Cloud size={20} color="#0284c7" />
-            <h4 style={{ fontWeight: 600 }}>GKE Autopilot Orchestration</h4>
-          </div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Fully managed Google Kubernetes Engine cluster with automated node provisioning, HPA autoscaling, and self-healing pods.
-          </p>
-        </div>
-
-        <div className="card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-            <Database size={20} color="#059669" />
-            <h4 style={{ fontWeight: 600 }}>ACID MySQL Persistence</h4>
-          </div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            11 normalized relational tables with foreign keys and indexes. Docker volume locally and Cloud SQL in GCP.
-          </p>
-        </div>
+          <Link to="/admin" className="btn btn-outline" style={{ justifyContent: 'space-between' }}>
+            <span>Enter Admin Console</span>
+            <ArrowRight size={16} />
+          </Link>
+        </GlassCard>
       </div>
     </div>
   );

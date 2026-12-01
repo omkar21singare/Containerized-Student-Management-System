@@ -31,7 +31,17 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
 
     return (
       <div style={{ textAlign: 'center', padding: '4rem 1.5rem', maxWidth: '540px', margin: '0 auto' }}>
-        <div style={{ display: 'inline-flex', padding: '1rem', borderRadius: '50%', backgroundColor: '#fee2e2', color: '#dc2626', marginBottom: '1.25rem' }}>
+        <div
+          style={{
+            display: 'inline-flex',
+            padding: '1rem',
+            borderRadius: '50%',
+            backgroundColor: 'rgba(244, 63, 94, 0.16)',
+            border: '1px solid rgba(244, 63, 94, 0.35)',
+            color: '#fda4af',
+            marginBottom: '1.25rem',
+          }}
+        >
           <ShieldAlert size={48} />
         </div>
         <h1 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.5rem' }}>403 - Access Forbidden</h1>

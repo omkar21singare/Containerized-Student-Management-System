@@ -1,10 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Activity, Shield, GraduationCap, UserCheck, CheckCircle2, AlertCircle, LogOut, LogIn, User } from 'lucide-react';
+import {
+  Activity,
+  Shield,
+  GraduationCap,
+  UserCheck,
+  CheckCircle2,
+  AlertCircle,
+  LogOut,
+  LogIn,
+  Menu,
+  X,
+} from 'lucide-react';
 import { fetchHealth, HealthResponse } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { Badge } from '../common/Badge';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  onToggleMobileSidebar?: () => void;
+  isMobileSidebarOpen?: boolean;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({
+  onToggleMobileSidebar,
+  isMobileSidebarOpen = false,
+}) => {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const location = useLocation();
@@ -41,21 +61,21 @@ export const Navbar: React.FC = () => {
     switch (role) {
       case 'admin':
         return (
-          <span className="badge badge-danger" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-            <Shield size={12} /> Admin
-          </span>
+          <Badge variant="danger" icon={<Shield size={12} />}>
+            Admin
+          </Badge>
         );
       case 'teacher':
         return (
-          <span className="badge badge-warning" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-            <UserCheck size={12} /> Teacher
-          </span>
+          <Badge variant="warning" icon={<UserCheck size={12} />}>
+            Faculty
+          </Badge>
         );
       default:
         return (
-          <span className="badge badge-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-            <GraduationCap size={12} /> Student
-          </span>
+          <Badge variant="primary" icon={<GraduationCap size={12} />}>
+            Student
+          </Badge>
         );
     }
   };
@@ -70,70 +90,138 @@ export const Navbar: React.FC = () => {
     ? user.profile.firstName.charAt(0).toUpperCase()
     : user?.email
     ? user.email.charAt(0).toUpperCase()
-    : '';
+    : 'U';
 
   return (
     <header className="navbar">
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, color: 'var(--primary)' }}>
-          <GraduationCap size={24} />
+        {/* Mobile Sidebar Toggle Button */}
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          onClick={onToggleMobileSidebar}
+          aria-label={isMobileSidebarOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        >
+          {isMobileSidebarOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+
+        <Link
+          to="/"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.625rem',
+            fontWeight: 700,
+            color: 'var(--text-main)',
+            fontSize: '1.05rem',
+          }}
+        >
+          <div
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 'var(--radius-sm)',
+              background: 'linear-gradient(135deg, #6366f1, #38bdf8)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#fff',
+            }}
+          >
+            <GraduationCap size={18} />
+          </div>
           <span>EduCloud SMS</span>
         </Link>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', borderLeft: '1px solid var(--surface-border)', paddingLeft: '0.75rem' }}>
-          GKE Autopilot Edition
+
+        <span
+          style={{
+            fontSize: '0.75rem',
+            color: 'var(--text-dim)',
+            borderLeft: '1px solid var(--glass-border)',
+            paddingLeft: '0.75rem',
+          }}
+          className="d-none-sm"
+        >
+          GKE Edition
         </span>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        {/* API Health Pill */}
+        {/* API & Database Health Indicator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.8rem' }}>
           {loading ? (
-            <span className="badge badge-warning">
-              <Activity size={12} className="animate-spin" /> Checking API...
-            </span>
+            <Badge variant="warning" icon={<Activity size={12} className="animate-spin" />}>
+              Connecting...
+            </Badge>
           ) : health?.status === 'ok' ? (
-            <span className="badge badge-success" title={`DB: ${health.database.message}`}>
-              <CheckCircle2 size={12} /> API Online {health.database.connected ? '(DB Connected)' : '(DB Disconnected)'}
-            </span>
+            <Badge
+              variant={health.database.connected ? 'success' : 'warning'}
+              icon={<CheckCircle2 size={12} />}
+            >
+              API Online {health.database.connected ? '(DB Connected)' : '(DB Offline)'}
+            </Badge>
           ) : (
-            <span className="badge badge-danger">
-              <AlertCircle size={12} /> API Offline
-            </span>
+            <Badge variant="danger" icon={<AlertCircle size={12} />}>
+              API Offline
+            </Badge>
           )}
         </div>
 
-        {/* User Auth Section */}
+        {/* User Session Profile / Authentication Controls */}
         {isAuthenticated && user ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>
+            {getRoleBadge(user.role)}
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.3rem 0.6rem',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid var(--glass-border)',
+              }}
+            >
               <div
                 style={{
-                  width: '28px',
-                  height: '28px',
+                  width: 26,
+                  height: 26,
                   borderRadius: '50%',
-                  backgroundColor: 'var(--primary-light)',
-                  color: 'var(--primary)',
+                  backgroundColor: 'var(--primary)',
+                  color: '#fff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontWeight: 600,
-                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  fontSize: '0.75rem',
                 }}
               >
-                {initial || <User size={14} />}
+                {initial}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-                <span style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.85rem' }}>{displayName}</span>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{user.email}</span>
-              </div>
-              {getRoleBadge(user.role)}
+              <span
+                style={{
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  color: 'var(--text-main)',
+                  maxWidth: '120px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {displayName}
+              </span>
             </div>
 
             <button
               onClick={handleLogout}
               className="btn btn-outline"
-              style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
               title="Sign Out"
+              style={{
+                padding: '0.4rem 0.75rem',
+                fontSize: '0.8rem',
+              }}
             >
               <LogOut size={14} />
               <span>Logout</span>
@@ -143,7 +231,7 @@ export const Navbar: React.FC = () => {
           <Link
             to="/login"
             className="btn btn-primary"
-            style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
+            style={{ padding: '0.4rem 0.875rem', fontSize: '0.85rem' }}
           >
             <LogIn size={14} />
             <span>Sign In</span>

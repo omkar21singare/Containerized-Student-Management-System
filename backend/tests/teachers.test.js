@@ -398,6 +398,65 @@ async function runTeacherTests() {
     '21. Assessment Retrieval: Teacher 1 lists Course 1 assessments (200)'
   );
 
+  const unauthListAssess = await request({
+    hostname: 'localhost',
+    port: 3000,
+    path: '/api/v1/courses/1/assessments',
+    method: 'GET',
+  });
+  assert(
+    unauthListAssess.status === 401,
+    '21a. Assessment Retrieval Auth: Unauthenticated GET /courses/1/assessments returns 401'
+  );
+
+  const crossTeacherListAssess = await request({
+    hostname: 'localhost',
+    port: 3000,
+    path: '/api/v1/courses/1/assessments',
+    method: 'GET',
+    headers: { Authorization: `Bearer ${teacher2Token}` },
+  });
+  assert(
+    crossTeacherListAssess.status === 403,
+    '21b. Cross-Course Denial: Teacher 2 denied from listing Course 1 assessments (403)'
+  );
+
+  const studentListAssess = await request({
+    hostname: 'localhost',
+    port: 3000,
+    path: '/api/v1/courses/1/assessments',
+    method: 'GET',
+    headers: { Authorization: `Bearer ${studentToken}` },
+  });
+  assert(
+    studentListAssess.status === 403,
+    '21c. Role Guard: Student denied from listing Course 1 assessments (403)'
+  );
+
+  const adminListAssess = await request({
+    hostname: 'localhost',
+    port: 3000,
+    path: '/api/v1/courses/1/assessments',
+    method: 'GET',
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  assert(
+    adminListAssess.status === 200 && Array.isArray(adminListAssess.body.data),
+    '21d. Admin Access: Admin permitted to list Course 1 assessments (200)'
+  );
+
+  const notFoundCourseAssess = await request({
+    hostname: 'localhost',
+    port: 3000,
+    path: '/api/v1/courses/999999/assessments',
+    method: 'GET',
+    headers: { Authorization: `Bearer ${teacher1Token}` },
+  });
+  assert(
+    notFoundCourseAssess.status === 404,
+    '21e. Not Found Handling: Non-existent course ID returns 404 on GET /assessments'
+  );
+
   // --- 6. Marks Entry, Updates & Boundary Checks ---
   const crossTeacherMarks = await request(
     {

@@ -51,7 +51,7 @@ export const api = axios.create({
   },
 });
 
-// Request interceptor to attach JWT if present
+// Request interceptor to attach JWT Bearer token if present
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('sms_auth_token');
@@ -63,17 +63,46 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor to handle token expiry
+// Response interceptor to handle token expiry / unauthorized states
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
-      // Auto-clear invalid/expired token
+    const requestUrl = String(error.config?.url || '');
+    if (error.response && error.response.status === 401 && !requestUrl.includes('/auth/login')) {
+      // Auto-clear invalid/expired token and dispatch state synchronization event
       localStorage.removeItem('sms_auth_token');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('sms:unauthorized'));
+      }
     }
     return Promise.reject(error);
   }
 );
+
+/**
+ * Extracts a structured backend error message from an Axios/API failure when available.
+ */
+export function extractApiErrorMessage(err: unknown, fallback: string): string {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as
+      | { error?: { message?: string }; message?: string }
+      | undefined;
+    const apiMessage = data?.error?.message || data?.message;
+    if (apiMessage && typeof apiMessage === 'string') {
+      return apiMessage;
+    }
+    if (err.code === 'ECONNABORTED') {
+      return 'Request timed out. Please check your connection and try again.';
+    }
+    if (!err.response) {
+      return 'Unable to reach the server. Please verify the API is running.';
+    }
+  }
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return fallback;
+}
 
 export async function fetchHealth(): Promise<HealthResponse> {
   const response = await api.get<HealthResponse>('/health');
@@ -94,3 +123,12 @@ export async function fetchCurrentUser(): Promise<AuthUser> {
   const response = await api.get<{ success: boolean; data: AuthUser }>('/auth/me');
   return response.data.data;
 }
+
+// Re-export specialized API modules
+export * from './students.api';
+export * from './teachers.api';
+export * from './admin.api';
+export * from './courses.api';
+export * from './assessments.api';
+export * from './notices.api';
+export * from './enrollments.api';

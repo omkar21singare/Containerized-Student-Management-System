@@ -37,7 +37,7 @@ router.get(
   (req, res, next) => coursesController.getAttendance(req, res, next)
 );
 
-// --- 3. Course Assessments (Assigned Teacher or Admin to create; Authenticated to view) ---
+// --- 3. Course Assessments (Assigned Teacher or Admin) ---
 router.post(
   '/:courseId/assessments',
   authenticate,
@@ -51,6 +51,7 @@ router.get(
   '/:courseId/assessments',
   authenticate,
   validateCourseId,
+  requireCourseTeacherOrAdmin('courseId'),
   (req, res, next) => coursesController.getAssessments(req, res, next)
 );
 

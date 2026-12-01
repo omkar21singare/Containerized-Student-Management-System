@@ -52,8 +52,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     loadUser();
 
+    // Listen for global 401 unauthorized events to instantly sync state
+    const handleUnauthorized = () => {
+      if (mounted) {
+        setUser(null);
+        setToken(null);
+        localStorage.removeItem('sms_auth_token');
+      }
+    };
+
+    window.addEventListener('sms:unauthorized', handleUnauthorized);
+
     return () => {
       mounted = false;
+      window.removeEventListener('sms:unauthorized', handleUnauthorized);
     };
   }, []);
 
