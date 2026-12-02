@@ -70,15 +70,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       <nav className="sidebar-nav">
-        <NavLink
-          to="/"
-          end
-          onClick={handleLinkClick}
-          className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-        >
-          <LayoutDashboard size={18} />
-          <span>System Overview</span>
-        </NavLink>
+        {(!isAuthenticated || user?.role === 'admin') && (
+          <NavLink
+            to="/"
+            end
+            onClick={handleLinkClick}
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+          >
+            <LayoutDashboard size={18} />
+            <span>System Overview</span>
+          </NavLink>
+        )}
 
         {/* If unauthenticated, show prompt to sign in */}
         {!isAuthenticated && (

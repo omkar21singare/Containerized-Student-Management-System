@@ -1,8 +1,25 @@
+# Dependencies and build artifacts
 node_modules
 dist
-npm-debug.log
+coverage
+
+# Environment files and secrets
 .env
-.env.local
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Documentation
+*.md
+
+# Git and IDE/temp files
 .git
 .gitignore
-README.md
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
