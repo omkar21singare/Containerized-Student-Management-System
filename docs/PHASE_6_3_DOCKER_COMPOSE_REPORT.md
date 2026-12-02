@@ -43,14 +43,14 @@ Three-tier containerized architecture:
 - **Safe Persistence:** Never run `docker compose down -v` when preserving data, as `-v` deletes named volumes.
 
 ## 7. Environment Variables
-Configured with local-development defaults in `docker-compose.yml` (overridable via `.env` or shell):
+Prepare a local `.env` file by copying `.env.example` (`cp .env.example .env`) and setting the required secrets before running `docker compose`. `docker-compose.yml` enforces fail-fast validation (`:?`) for all required secrets:
 - `MYSQL_DATABASE` / `DB_NAME` (default: `student_management`)
 - `MYSQL_USER` / `DB_USER` (default: `sms_user`)
-- `MYSQL_PASSWORD` / `DB_PASSWORD` (default: `sms_local_password`)
-- `MYSQL_ROOT_PASSWORD` (default: `sms_root_local_password`)
-- `NODE_ENV` (default: `production`), `PORT` (default: `3000`), `API_VERSION` (default: `v1`)
+- `MYSQL_PASSWORD` / `DB_PASSWORD` (**required** — must be set in `.env` and kept identical so the backend can authenticate to MySQL)
+- `MYSQL_ROOT_PASSWORD` (**required** — must be set in `.env`)
+- `NODE_ENV` (default: `production`), `PORT` (`3000`), `API_VERSION` (`v1`)
 - `CORS_ORIGIN` (default: `http://localhost:8080`)
-- `JWT_SECRET` (default: `local-dev-jwt-secret-change-in-production` — **must be overridden in non-local environments**)
+- `JWT_SECRET` (**required** — must be set in `.env`)
 - `JWT_EXPIRES_IN` (default: `24h`)
 
 ## 8. Database Initialization

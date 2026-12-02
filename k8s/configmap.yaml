@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sms-config
+  namespace: sms-app
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+  API_VERSION: "v1"
+  CORS_ORIGIN: "http://localhost:8080"
+  DB_HOST: "mysql"
+  DB_PORT: "3306"
+  DB_NAME: "student_management"
+  DB_CONNECTION_LIMIT: "10"
+  JWT_EXPIRES_IN: "24h"
+  MYSQL_DATABASE: "student_management"

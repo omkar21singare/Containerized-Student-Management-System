@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sms-app
+  labels:
+    app.kubernetes.io/name: student-management-system
+    app.kubernetes.io/part-of: sms-platform

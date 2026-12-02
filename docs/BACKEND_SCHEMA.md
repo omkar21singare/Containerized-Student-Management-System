@@ -856,7 +856,7 @@ The application seeds the database on first run (or via a dedicated seed script)
 
 ```
 Email:    admin@sms.edu
-Password: Admin@123 (bcrypt hashed)
+Password: [REDACTED] (bcrypt hashed)
 Role:     admin
 ```
 

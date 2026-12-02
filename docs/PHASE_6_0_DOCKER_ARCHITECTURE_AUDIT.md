@@ -23,8 +23,8 @@
 
 - **Node.js Runtime:** Node.js `18+` (host verified on `v22.19.0`; `node:20-alpine` or `node:22-alpine` recommended).
 - **Build Command:** `npm run build` (`tsc`, outputting ESM JS to `dist/`).
-- **Production Entry Point:** `node dist/server.js` ([server.ts](file:///c:/Users/omkar/Documents/TY/CC%20CP/Containerized%20Application%20Deployment%20and%20Orchestration%20Using%20Docker%20and%20Google%20Kubernetes%20Engine%20(GKE)/backend/src/server.ts)) with `SIGTERM` / `SIGINT` graceful shutdown closing the MySQL pool.
-- **Port & Health:** Listens on `PORT` (default `3000`); `GET /api/v1/health` ([health.controller.ts](file:///c:/Users/omkar/Documents/TY/CC%20CP/Containerized%20Application%20Deployment%20and%20Orchestration%20Using%20Docker%20and%20Google%20Kubernetes%20Engine%20(GKE)/backend/src/modules/health/health.controller.ts)) returns HTTP `200` with `{ status: 'ok', database: { connected, host, database } }`.
+- **Production Entry Point:** `node dist/server.js` ([server.ts](../backend/src/server.ts)) with `SIGTERM` / `SIGINT` graceful shutdown closing the MySQL pool.
+- **Port & Health:** Listens on `PORT` (default `3000`); `GET /api/v1/health` ([health.controller.ts](../backend/src/modules/health/health.controller.ts)) returns HTTP `200` with `{ status: 'ok', database: { connected, host, database } }`.
 - **Runtime Dependencies:** `express`, `cors`, `helmet`, `express-rate-limit`, `mysql2`, `jsonwebtoken`, `bcryptjs`, `dotenv` (note: `tsx`, `typescript`, `@types/*` are in `dependencies` in `package.json`, so `npm ci --omit=dev` still includes them unless moved to `devDependencies` later, or `dist/` is copied cleanly).
 - **Environment Variables (`env.ts`):** `NODE_ENV`, `PORT`, `API_VERSION`, `CORS_ORIGIN`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_CONNECTION_LIMIT`, `JWT_SECRET`, `JWT_EXPIRES_IN`.
 - **File Storage:** No local filesystem upload/storage is currently used by any active route.
@@ -43,7 +43,7 @@
 ## 4. Database Assessment
 
 - **Engine:** MySQL `8.0` (`mysql:8.0` official image).
-- **Schema & Seed:** 11-table relational schema in [schema.sql](file:///c:/Users/omkar/Documents/TY/CC%20CP/Containerized%20Application%20Deployment%20and%20Orchestration%20Using%20Docker%20and%20Google%20Kubernetes%20Engine%20(GKE)/database/schema.sql) and seed data in `database/seed/sample_data.sql`.
+- **Schema & Seed:** 11-table relational schema in [schema.sql](../database/schema.sql) and seed data in `database/seed/sample_data.sql`.
 - **Auto-Initialization:** The Node.js backend does **not** auto-create tables on startup; it assumes the `student_management` schema already exists.
 - **Docker Compose Strategy:** Mount `database/schema.sql` and `database/seed/sample_data.sql` into `/docker-entrypoint-initdb.d/` on the `mysql` container so fresh volumes initialize automatically on first boot, backed by a named persistent volume (`mysql_data:/var/lib/mysql`).
 

@@ -52,3 +52,7 @@ gcloud-*.json
 
 # MySQL data (Docker volume)
 mysql-data/
+
+# Temporary Kubernetes testing and backup files
+cpu-load-generator.yaml
+metrics-server-components.yaml.bak
